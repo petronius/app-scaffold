@@ -28,10 +28,10 @@ Needs Xcode 26 or later, XcodeGen and librsvg (`brew install xcodegen librsvg`).
     mkdir ../MyApp && git archive main | tar -x -C ../MyApp && cd ../MyApp && git init -b main
     ```
 
-2. Rename it. This rewrites the names, bundle ids, App Group, iCloud container and file names, replaces this README with the project's own, and regenerates the Xcode project:
+2. Rename it. This rewrites the names, bundle ids, App Group, iCloud container and file names, replaces this README with the project's own, and regenerates the Xcode project. The bundle id is `com.michaelschuller.<product in lower case>` and the team the owner's; the script refuses another prefix unless `--other-prefix` is passed:
 
     ```bash
-    Scripts/rename.sh --name "My App" --product MyApp --bundle-id com.yourname.myapp --team ABCDE12345
+    Scripts/rename.sh --name "My App" --product MyApp
     ```
 
 3. Set the commit identity, build, test, and make the first commit:
@@ -44,7 +44,13 @@ Needs Xcode 26 or later, XcodeGen and librsvg (`brew install xcodegen librsvg`).
     Scripts/test.sh
     ```
 
-4. Write `SPEC.md` and the first paragraph of `CLAUDE.md`. Replace the Item example with the app's own model, following `spec/capabilities/CloudSync/README.md` ("Syncing a new type"). Replace the placeholder icon (`design/icon/README.md`).
+4. Push `main` to the new repository as its first push, so that `main` is the default branch:
+
+    ```bash
+    git push -u origin main
+    ```
+
+5. Write `SPEC.md` and the first paragraph of `CLAUDE.md`. Replace the Item example with the app's own model, following `spec/capabilities/CloudSync/README.md` ("Syncing a new type"). Replace the placeholder icon (`design/icon/README.md`).
 
 ## First run on a device
 
@@ -54,7 +60,7 @@ Simulator builds need none of this. A signed build on a device, and iCloud sync 
 2. On every App ID: App Groups, with the group `group.<bundle-id>`.
 3. On the app and the watch app: iCloud (CloudKit) with the container `iCloud.<bundle-id>`, and Push Notifications.
 4. With automatic signing, Xcode can create most of this on the first device build; check the portal afterwards.
-5. Before the first TestFlight build: create the app record in App Store Connect, run `Scripts/cloudkit-schema.sh`, and deploy the schema to Production in the CloudKit Console.
+5. Before the first TestFlight build: create the app record in App Store Connect with exactly `<bundle-id>`, run `Scripts/cloudkit-schema.sh`, and deploy the schema to Production in the CloudKit Console. `Scripts/asc-check.sh` shows what Apple has of all this, and `Scripts/testflight.sh` runs it before every archive.
 
 ## Choices, and why
 

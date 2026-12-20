@@ -88,6 +88,7 @@ See `STYLE_GUIDE.md` for the prose rules, which apply to all writing. The rules 
 
 ## Engineering conventions
 
+- **Identifiers: one prefix, everywhere.** Every identifier an app registers with Apple starts with `com.michaelschuller`: the bundle id `com.michaelschuller.<app>`, its extensions `<bundle id>.widget` and the like, the App Group `group.<bundle id>`, the iCloud container `iCloud.<bundle id>` and the background task ids. `Scripts/rename.sh` writes them all from the product name and refuses another prefix, so none is typed by hand. The app record in App Store Connect and the App IDs in the developer portal are created with exactly the identifiers of `project.yml`; `Scripts/asc-check.sh` compares the two, and `Scripts/testflight.sh` runs it before every archive. A registered identifier is never respelled: an App Group or an iCloud container cannot be renamed once data is in it. The one exception that exists is Dictophone, whose identifiers are `com.schullermichael.dictophone`; an app that reads its container names it as it is.
 - Swift 6 (strict concurrency) and SwiftUI. iOS 18 and watchOS 11 at minimum, set in `project.yml` and `Core/Package.swift` together.
 - **Local-first.** The store on the device is the source of truth. The app opens, reads and writes with no connection and with iCloud off. The sync is a peer that carries changes between devices; no feature waits on it, and no view talks to CloudKit or to the database. Views read `StoreModel` (`Shared/Sources/StoreModel.swift`) and call its edit methods.
 - **The core is pure.** Domain logic lives in `Core/` (`AppCore`): pure functions of their inputs, no I/O, no clock access, no CloudKit, deterministic, tested with `swift test`. A function that needs "now" takes it as an argument. Views, widgets, complications and the watch all read from the core; none computes a figure of its own. A feature that needs a figure the core does not provide adds it to the core.
@@ -118,7 +119,8 @@ See `STYLE_GUIDE.md` for the prose rules, which apply to all writing. The rules 
     - `Scripts/sim-shot.sh <udid> <app> <out.png> [launch args]`: install, launch and screenshot headlessly. Launch arguments are listed in `App/Sources/Debug/LaunchOptions.swift`.
     - `Scripts/make-icon.sh`: rebuild the app icon from `design/icon/` into both asset catalogues.
     - `Scripts/cloudkit-schema.sh`: import the CloudKit schema into Development.
-    - `Scripts/testflight.sh`: archive and upload to TestFlight, with the build's release notes. It reads the App Store Connect key from `~/.scaffold-asc.env`, falling back to `~/.asc.env`. On its first run with no build tag it first writes the release notes of every earlier build, from the builds App Store Connect lists.
+    - `Scripts/testflight.sh`: archive and upload to TestFlight, with the build's release notes. It reads the App Store Connect key from `~/.scaffold-asc.env`, falling back to `~/.asc.env` and then to another app's `~/.<app>-asc.env` whose key belongs to this team. On its first run with no build tag it first writes the release notes of every earlier build, from the builds App Store Connect lists.
+    - `Scripts/asc-check.sh`: what the App Store Connect key sees of this app: its team, the App IDs with their capabilities, and the app record. `Scripts/testflight.sh` runs it before the archive and stops when something is missing.
     - `Scripts/release-notes.sh preview`: the release notes the next build will carry. `backfill` writes those of earlier builds (see the script's header).
 
 ## Verification is headless, always

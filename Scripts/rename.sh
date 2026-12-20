@@ -2,16 +2,24 @@
 # rename.sh: turn a fresh copy of the scaffold into a new project. Run it
 # once, from a clean checkout, before the first commit of the new app.
 #
-#   Scripts/rename.sh --name "Field Notes" --product FieldNotes \
-#       --bundle-id com.yourname.fieldnotes [--team ABCDE12345]
+#   Scripts/rename.sh --name "Field Notes" --product FieldNotes
 #
 #   --name       the name people see: home screen, Library, copy table, docs
 #   --product    the code name: targets, types, files. Letters and digits,
 #                starting with a capital
-#   --bundle-id  the app's bundle id. The App Group becomes group.<bundle-id>
-#                and the iCloud container iCloud.<bundle-id>
-#   --team       your Apple developer team id (optional; set later in
-#                project.yml as DEVELOPMENT_TEAM)
+#   --bundle-id  the app's bundle id. Leave it out: it is then
+#                com.michaelschuller.<product in lower case>, the one form
+#                every app of the team uses. The App Group becomes
+#                group.<bundle-id> and the iCloud container
+#                iCloud.<bundle-id>, so every identifier of an app has the
+#                same prefix
+#   --team       the Apple developer team id. Leave it out for the team's own
+#   --other-prefix  allow a bundle id outside com.michaelschuller, for an app
+#                of another owner
+#
+# One prefix for every identifier is a rule (CLAUDE.md, "Identifiers"). An
+# app whose project said com.schullermichael while its App Store Connect
+# record said com.michaelschuller could not be signed until one was changed.
 #
 # What it does, in order:
 #   1. replaces com.example.scaffold with the bundle id, everywhere;
@@ -30,22 +38,34 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-NAME="" PRODUCT="" BUNDLE="" TEAM=""
+# The owner's bundle id prefix and Apple developer team.
+OWNER_PREFIX=com.michaelschuller
+OWNER_TEAM=ZC6QDX4BA2
+
+NAME="" PRODUCT="" BUNDLE="" TEAM="" OTHER_PREFIX=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --name) NAME="$2"; shift 2 ;;
         --product) PRODUCT="$2"; shift 2 ;;
         --bundle-id) BUNDLE="$2"; shift 2 ;;
         --team) TEAM="$2"; shift 2 ;;
+        --other-prefix) OTHER_PREFIX=1; shift ;;
         *) echo "!!  unknown argument: $1 (see the header of this script)" >&2; exit 2 ;;
     esac
 done
 
-[ -n "$NAME" ] && [ -n "$PRODUCT" ] && [ -n "$BUNDLE" ] || {
-    echo "!!  usage: rename.sh --name \"Display Name\" --product ProductName --bundle-id com.you.product [--team TEAMID]" >&2
+[ -n "$NAME" ] && [ -n "$PRODUCT" ] || {
+    echo "!!  usage: rename.sh --name \"Display Name\" --product ProductName" >&2
     exit 2
 }
 [[ "$PRODUCT" =~ ^[A-Z][A-Za-z0-9]*$ ]] || { echo "!!  --product must be letters and digits, starting with a capital" >&2; exit 2; }
+[ -n "$BUNDLE" ] || BUNDLE="$OWNER_PREFIX.$(printf '%s' "$PRODUCT" | tr '[:upper:]' '[:lower:]')"
+[ -n "$TEAM" ] || TEAM="$OWNER_TEAM"
+if [ "$OTHER_PREFIX" -eq 0 ] && [ "${BUNDLE%.*}" != "$OWNER_PREFIX" ]; then
+    echo "!!  --bundle-id must be $OWNER_PREFIX.<name>: every app uses that one prefix." >&2
+    echo "    Pass --other-prefix only for an app of another owner." >&2
+    exit 2
+fi
 [[ "$BUNDLE" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || { echo "!!  --bundle-id must look like com.yourname.app, in lower case" >&2; exit 2; }
 [[ -z "$TEAM" || "$TEAM" =~ ^[A-Z0-9]{10}$ ]] || { echo "!!  --team must be the ten-character team id" >&2; exit 2; }
 grep -q '^name: Scaffold$' project.yml || { echo "!!  project.yml no longer says name: Scaffold; already renamed?" >&2; exit 1; }
@@ -136,7 +156,7 @@ Simulator builds need none of this. A signed build on a device, and iCloud sync 
 2. On every App ID: App Groups, with the group \`group.$BUNDLE\`.
 3. On the app and the watch app: iCloud (CloudKit) with the container \`iCloud.$BUNDLE\`, and Push Notifications.
 4. With automatic signing, Xcode can create most of this on the first device build; check the portal afterwards.
-5. Before the first TestFlight build: create the app record in App Store Connect, run \`Scripts/cloudkit-schema.sh\`, and deploy the schema to Production in the CloudKit Console.
+5. Before the first TestFlight build: create the app record in App Store Connect with the bundle ID \`$BUNDLE\`, run \`Scripts/cloudkit-schema.sh\`, and deploy the schema to Production in the CloudKit Console. \`Scripts/asc-check.sh\` shows what Apple has of all this.
 EOF
 
 echo "==> Regenerating"
@@ -149,9 +169,11 @@ cat <<EOF
 ==> Renamed to $NAME ($PRODUCT, $BUNDLE).
 
 Next:
-  1. Review the diff, then commit.
+  1. Review the diff, then commit on main and push main: the first push
+     creates the default branch.
   2. Before a device build: register the App IDs, App Group and iCloud
-     container listed in README.md, "First run on a device".
+     container listed in README.md, "First run on a device", spelled
+     exactly as there. Scripts/asc-check.sh compares them with Apple.
   3. Write SPEC.md, then replace the Item example with the app's own model.
   4. Replace the placeholder icon: design/icon/README.md.
 EOF

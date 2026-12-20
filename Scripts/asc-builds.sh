@@ -14,30 +14,9 @@ source Scripts/asc-env.sh
 
 BUNDLE_ID=$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -1 | tr -d "\"'")
 [ -n "$BUNDLE_ID" ] || { echo "!!  no PRODUCT_BUNDLE_IDENTIFIER in project.yml" >&2; exit 1; }
-API=https://api.appstoreconnect.apple.com/v1
+API=$ASC_API
 
-b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-
-# An ES256 JSON Web Token for the API, valid for 15 minutes. openssl signs in
-# DER, a sequence of two integers; the token wants r and s as 32 bytes each.
-token() {
-    local now header payload signature
-    now=$(date +%s)
-    header=$(printf '{"alg":"ES256","kid":"%s","typ":"JWT"}' "$ASC_KEY_ID" | b64url)
-    payload=$(printf '{"iss":"%s","iat":%d,"exp":%d,"aud":"appstoreconnect-v1"}' \
-        "$ASC_ISSUER_ID" "$now" $((now + 900)) | b64url)
-    signature=$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$ASC_KEY_PATH" | python3 -I -c '
-import base64, sys
-der = sys.stdin.buffer.read()
-r_len = der[3]
-r = der[4:4 + r_len]
-s = der[6 + r_len:6 + r_len + der[5 + r_len]]
-raw = r[-32:].rjust(32, b"\0") + s[-32:].rjust(32, b"\0")
-print(base64.urlsafe_b64encode(raw).decode().rstrip("="))')
-    printf '%s.%s.%s' "$header" "$payload" "$signature"
-}
-
-TOKEN=$(token)
+TOKEN=$(asc_token)
 api() { curl -sSf -H "Authorization: Bearer $TOKEN" "$1"; }
 
 APP_ID=$(api "$API/apps?filter%5BbundleId%5D=$BUNDLE_ID&fields%5Bapps%5D=bundleId" \

@@ -31,6 +31,10 @@ if [ "${1:-}" = "--archive-only" ]; then ARCHIVE_ONLY=1; fi
 # shellcheck source=Scripts/asc-env.sh
 source Scripts/asc-env.sh
 
+# Stop before the archive when Apple's own answers show it cannot be signed:
+# xcodebuild reports every such cause as "Authentication failed".
+Scripts/asc-check.sh || { echo "!!  Not archived: see the lines marked !! above." >&2; exit 1; }
+
 if [ "$ARCHIVE_ONLY" -eq 0 ]; then
     git fetch -q --tags origin || echo "!!  Could not fetch the build tags from origin." >&2
     if ! Scripts/release-notes.sh has-builds; then Scripts/release-notes.sh backfill; fi
