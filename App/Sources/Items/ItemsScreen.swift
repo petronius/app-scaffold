@@ -3,7 +3,8 @@ import AppCore
 import AppText
 
 /// The example feature: a list of items and the selected item's detail. A
-/// split view, so iPad shows both columns and iPhone pushes the detail.
+/// split view, so iPad shows both columns and iPhone pushes the detail. The
+/// list opens with a `ScreenHeader`: the title with the Add button beside it.
 ///
 /// DEBUG `-DebugScreen` values for this tab:
 /// - `item:<n>`: the n-th item selected, counting from 0.
@@ -18,15 +19,14 @@ struct ItemsScreen: View {
     var body: some View {
         NavigationSplitView {
             list
-                .navigationTitle(Copy.tab.items)
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            editing = .new
-                        } label: {
-                            Label(Copy.action.add, systemImage: "plus")
-                        }
+                .screenHeader(Copy.tab.items) {
+                    Button {
+                        editing = .new
+                    } label: {
+                        Image(systemName: "plus").headerButtonChrome()
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Copy.action.add)
                 }
         } detail: {
             if let item = store.item(selection) {

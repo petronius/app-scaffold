@@ -46,7 +46,7 @@ struct SettingsScreen: View {
                     }
                 }
             }
-            .navigationTitle(Copy.tab.settings)
+            .screenHeader(Copy.tab.settings)
         }
     }
 }

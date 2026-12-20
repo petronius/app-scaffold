@@ -43,6 +43,13 @@ Every element on a screen carries information the user can read or act on. An el
 - One weight and scale per context. A symbol beside text takes the text's style, so the weights match.
 - Hierarchical rendering gives a symbol depth. Variable colour shows a value that changes, never depth.
 
+## Screen headers
+
+- **A tab's root screen opens with `ScreenHeader`**, not the system large title (`screenHeader(_:trailing:accessory:)` in `App/Sources/Shell/ScreenHeader.swift`). The system bar is hidden, and the title is one large row pinned at the top, over the grouped background, with the screen's buttons at the trailing end of the same row. The system large title draws a bar row for the buttons and then the title in a row of its own, which leaves a band of empty space at the top of every tab.
+- **Header buttons are drawn alike**: a symbol in a 44 pt circle of material (`headerButtonChrome()`), or a word in a capsule of the same height (`headerTextChrome()`). At the accessibility text sizes the buttons move to a row under the title.
+- **A search field sits under the title**, as the header's accessory (`SearchField`), since a hidden bar has no room for `searchable`. It behaves as the system's does: a clear button while there is text, and Cancel while it has focus.
+- **Pushed screens and sheets keep the system bar**, with its back button or Done, and an inline title. The root keeps its navigation title set, so the back button names the tab.
+
 ## iPad
 
 - **Both widths.** Compact width is the iPhone layout. Regular width shows the tabs as a sidebar and a list beside its detail. Split View on iPad lands in whichever width it gets, so every screen works in both.

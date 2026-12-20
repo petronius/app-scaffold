@@ -31,7 +31,11 @@ struct LibraryScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             index
-                .navigationTitle(Copy.tab.library)
+                .screenHeader(Copy.tab.library) {
+                    EmptyView()
+                } accessory: {
+                    SearchField(prompt: Copy.library.search.placeholder, text: $query)
+                }
                 .navigationDestination(for: LibraryRoute.self) { route in
                     switch route {
                     case .article(let id): ArticleScreen(id: id)
@@ -88,7 +92,6 @@ struct LibraryScreen: View {
                 ContentUnavailableView.search(text: query)
             }
         }
-        .searchable(text: $query, prompt: Copy.library.search.placeholder)
     }
 
     private func applyLaunch() {

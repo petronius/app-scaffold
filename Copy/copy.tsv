@@ -3,14 +3,14 @@ app.name	Scaffold		Home screen, watch app title, widget gallery
 tab.items	Items		Tab bar and iPad sidebar; the Items list's title
 tab.library	Library		Tab bar and iPad sidebar; the Library's title
 tab.settings	Settings		Tab bar and iPad sidebar; the Settings title
-action.add	Add		Bar button on the Items list
-action.cancel	Cancel		Bar button on the item editor
+action.add	Add		Accessibility label of the button in the header of the Items list
+action.cancel	Cancel		Bar button on the item editor; beside a search field with focus
 action.save	Save		Bar button on the item editor
 action.done	Done		Bar button on a sheet
 action.edit	Edit		Bar button on an item's detail
 action.delete	Delete		Swipe action on an item row; button on the detail
 action.syncNow	Sync now		Settings, iCloud section
-action.clearSearch	Clear search		Accessibility label of the Library search field's clear button
+action.clearSearch	Clear search		Accessibility label of the button that empties a search field
 figure.noValue	–		In place of a figure that cannot be worked out	The en dash is a mark, not punctuation
 items.empty.title	No items		Items list with nothing in it
 items.empty.message	Add one with the plus button. It syncs to your other devices through iCloud.		Items list with nothing in it
