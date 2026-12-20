@@ -2,8 +2,8 @@ name: Scaffold
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
-    iOS: "18.0"
-    watchOS: "11.0"
+    iOS: "26.0"
+    watchOS: "26.0"
   createIntermediateGroups: true
 # Project-wide so the app, the watch app and every extension stamp the same
 # version. App Store Connect warns when an embedded bundle's version differs

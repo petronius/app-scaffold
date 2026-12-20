@@ -14,7 +14,7 @@ import PackageDescription
 //             private CloudKit database. No server of our own.
 let package = Package(
     name: "AppCore",
-    platforms: [.iOS(.v18), .macOS(.v15), .watchOS(.v11)],
+    platforms: [.iOS("26.0"), .macOS(.v15), .watchOS("26.0")],
     products: [
         .library(name: "AppCore", targets: ["AppCore"]),
         .library(name: "AppText", targets: ["AppText"]),
